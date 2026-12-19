@@ -1,0 +1,601 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.03in,right=1.03in,top=1.03in,bottom=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{173651}
+\definecolor{teal}{HTML}{11776F}
+\definecolor{rust}{HTML}{AC4129}
+\definecolor{gold}{HTML}{CB8320}
+\hypersetup{pdftitle={The price of a trade guarantee},pdfsubject={Discrete mechanism design and ex post subsidy limits},pdfauthor={}}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.2em}
+\makeatletter
+\let\readrows\@@input
+\def\ps@trade{\def\@oddhead{\small\color{navy} THE PRICE OF A TRADE GUARANTEE\quad\textcolor{teal}{/}\quad DISCRETE MECHANISM DESIGN\hfil\thepage}\let\@evenhead\@oddhead\let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{trade}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\topic}[2]{\newpage\noindent{\color{teal}\small\bfseries #1}\par\vspace{3pt}\noindent{\color{navy}\LARGE\bfseries #2}\par\vspace{8pt}}
+\newcommand{\pin}[1]{\par\medskip\noindent\textbf{\color{navy}#1.}\enspace}
+\newcommand{\R}{\mathbb R}
+\newcommand{\G}{\mathcal G}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\linespread{1.09}\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\bfseries\color{teal} MECHANISM DESIGN \enspace / \enspace FINITE TYPES}\par
+\vspace{12pt}
+\noindent{\bfseries\color{navy}\fontsize{28}{32}\selectfont The price of a trade guarantee}\par
+\vspace{4pt}
+\noindent{\large Ex post subsidies, finite lotteries and the limits of Groves transfers}\par
+\vspace{8pt}
+\noindent{\color{teal}\rule{\linewidth}{1pt}}
+\begin{abstract}
+Which buyer--seller pairs can be promised trade when a mediator can lose
+at most $D$ on each realization? Assign a nonnegative-gain pair $(v,c)$
+the interval $[c-D,v]$. A set of promises is feasible exactly when its
+intervals intersect. With $N$ equally likely draws, prescribed service
+counts are feasible exactly when their sum on every disjoint subfamily is
+at most $N$. Both statements optimize over all deterministic truthful,
+individually rational rules on each draw. On the integer grid from $0$ to
+$M$, put $K=M-\lfloor D\rfloor-1$. For $K>0$ the sharp worst-case
+loss in gains from trade falls from $\lfloor K/2\rfloor$ to
+$\lfloor K^2/4\rfloor/K$ under finite randomization. Two profiles certify
+the latter value. We also give the exact joint limits on Groves deficits,
+surpluses and participation losses, and solve a discrete reserve problem
+for a three-bidder redistribution auction.
+\end{abstract}
+
+\pin{Why the transfer class matters}
+Take values and costs in $\{0,1,2,3,4,5\}$. At the largest possible gain,
+a pivot mechanism pays the seller five and collects zero. Can the mediator
+implement every strictly beneficial trade with less cash on hand?
+A buyer with value one must be willing to trade at cost zero.
+A seller with cost four must be willing to trade at value five.
+At $(5,0)$ those two promises force at least three units of subsidy.
+Exactly three suffice, although every efficient Groves rule satisfying
+participation still requires five.
+
+\pin{What a lottery buys}
+With no subsidy in this example, any deterministic rule loses at least
+two units somewhere. Draw a price uniformly from $1,2,3,4$ and trade
+when both parties accept it. The worst expected loss is one. Even a
+lottery over much more elaborate rules cannot improve this value.
+The proof below uses a pair of disjoint price intervals, so its lower
+bound survives arbitrary tie conventions and transfers on failed trades.
+
+\pin{Scope}
+All guarantees are prior-free. The lottery is drawn independently of
+reports and each realized rule must be truthful. The manuscript gives
+proofs, Lean statements for the main results and exact finite checks.
+
+\topic{01 \quad MODEL AND CONTEXT}{What the mediator promises}
+A buyer knows her value $v\in V$ and a seller knows his cost $c\in C$.
+The sets are finite subsets of $\R$. All profiles in $V\times C$ are
+possible. Transfers are in real money, even when reports are integers.
+A deterministic direct rule specifies a trade indicator $t$, a buyer
+charge $p$ and a seller receipt $s$. Payoffs at truthful reports are
+\[
+ U_B(v,c)=v t(v,c)-p(v,c),\qquad
+ U_S(v,c)=s(v,c)-c t(v,c).
+\]
+A rule is \emph{feasible at cap $D$} if it satisfies the following
+inequalities at all profiles, for every report $x\in V$, $y\in C$,
+with $D\ge0$.
+\begin{align*}
+ U_B(v,c)&\ge v t(x,c)-p(x,c),&
+ U_S(v,c)&\ge s(v,y)-c t(v,y),\\
+ U_B(v,c)&\ge0,& U_S(v,c)&\ge0,\\
+ s(v,c)-p(v,c)&\le D. &&
+\end{align*}
+The first row gives dominant-strategy incentive compatibility (DSIC).
+The second imposes ex post individual rationality (IR) relative to
+keeping the initial endowment. The third bounds the signed cash deficit.
+Zero cap permits a surplus. Exact balance requires equality to zero.
+
+The lost gain is $\ell(v,c)=\pos{v-c}-(v-c)t(v,c)$. For a lottery we
+take the expectation over the draw at each fixed profile before taking
+the worst profile. A quota requires service \emph{at least} a specified
+number of times. No constraint is placed on the exact service count at
+other profiles.
+
+\pin{Earlier results}
+Myerson and Satterthwaite \cite{ms} study Bayesian incentives and
+participation. Hagerty and Rogerson \cite{hr} analyze robust trading
+mechanisms. Flesch, Schröder and Vermeulen \cite{fsv} treat discrete
+values, while Kargar, Bayrak and Pınar \cite{kbp} give a finite
+efficient-trade criterion and already identify the small common grids
+that allow full efficiency. We recover that boundary. Our question
+adds a cap on every draw, selective obligations and integer service
+counts. The interval argument after the reduction uses
+classical chain and antichain duality \cite{dilworth,mirsky}.
+
+\pin{Two benchmarks}
+The first benchmark restricts the mediator to Groves payments, which
+can cost more on a finite grid. The second changes the environment
+to a single-item auction. There, residual revenue leaves the bidder
+group, so it counts against bidder surplus. We keep this objective
+separate from the physical gains lost in bilateral trade.
+
+\topic{02 \quad INCENTIVES}{How much can payments vary?}
+Fix other reports. A type $y$ values outcome $z$ at $u_y(z)$ and
+receives $f(y)$ when truthful. Write
+$w(x,y)=u_y(f(y))-u_y(f(x))$ and let $d(x,y)$ be the infimum of
+walk lengths using these directed weights, including the empty walk
+at each vertex. Types form a nonempty finite set.
+The following version of Rochet's test and the revenue-equivalence
+criterion \cite{rochet,hmuv} fixes the orientation used in our proofs.
+
+\begin{proposition}[Payment diameter]
+A payment exists exactly when every closed walk has nonnegative length.
+In that case the maximum difference between two DSIC schedules in their
+increments from $x$ to $y$ is
+\[
+ \max_{p,q}\{(p(y)-p(x))-(q(y)-q(x))\}=d(x,y)+d(y,x).
+\]
+If $f(y)$ maximizes $u_y(z)+O(z)$, every DSIC payment has Groves form
+$H-O(f(y))$ exactly when all these diameters vanish.
+\end{proposition}
+\begin{proof}
+DSIC says $p(y)-p(x)\le w(x,y)$. Summing along walks gives necessity
+and the distance upper bound. Conversely a direct return edge bounds
+every walk length below, and $d(x,x)=0$. Appending an edge shows that
+$p=d(x,\cdot)$ works. It attains the upper bound, and $q=d(y,\cdot)$
+attains the lower bound. Hence zero diameters mean equality up to a
+constant. Under maximization, truthful utility with a Groves charge
+is $u_y(f(y))+O(f(y))-H$. No report improves it and IR follows if
+some available outcome reaches total value $H$ or more at each type.
+Taking $H=0$ as a reference proves the last equivalence.
+\end{proof}
+
+\pin{The discrete Myerson inequalities}
+For ordered types $t_0<\cdots<t_n$ with values $t_i q_j$ for service
+$q_j$, the full characterization is
+\[
+ t_i(q_{i+1}-q_i)\le p_{i+1}-p_i
+       \le t_{i+1}(q_{i+1}-q_i),\qquad 0\le i<n .
+\]
+The two deviations across each step give necessity. They force
+$q_{i+1}\ge q_i$. Summing and replacing coefficients by the two
+endpoint types gives every longer constraint. Thus all adjacent
+increments can be selected independently. For a jump from zero to one
+between types $2$ and $3$, every increment in $[2,3]$ works. Replacing
+this interval by a single integral payment would erase the freedom
+that matters below. See Myerson \cite{myerson} for the auction setting.
+
+\topic{03 \quad MANDATORY TRADES}{One price interval per promise}
+Let $E\subseteq\{(v,c)\in V\times C:c\le v\}$ be a list of promises.
+A rule covers $E$ if it trades at every listed pair. Associate to each
+promise $e=(v,c)$ the closed interval $I_e=[c-D,v]$.
+
+\begin{theorem}[Coverage]\label{cover}
+The following conditions are equivalent.
+\begin{enumerate}
+\item A feasible deterministic rule covers $E$.
+\item For every $(v,c),(w,d)\in E$ we have $d-v\le D$.
+\item There is a real number $a$ in all $I_e$.
+\end{enumerate}
+For nonempty $E$ the least cap is
+$\max\{0,\max_{(w,d)\in E} d-\min_{(v,c)\in E} v\}$.
+\end{theorem}
+\begin{proof}
+Suppose both indicated trades occur. IR gives $p(v,c)\le v$ and
+$s(w,d)\ge d$. At the crossed profile $(w,c)$ the two agents could
+separately deviate to these trades. Consequently
+\[
+ w-v+d-c\le U_B(w,c)+U_S(w,c)
+        \le (w-c)t(w,c)+D.
+\]
+If $w\ge c$, use $t\le1$ to obtain $d-v\le D$. If $w<c$, then
+$d\le w<c\le v$ already gives the claim. Thus every left endpoint
+lies below or at every right endpoint. For nonempty $E$ take $a$ to
+be the least right endpoint. For empty $E$ any $a$ works.
+
+For the converse, set $b=a+D$. Use the following rule, called a band
+for brevity,
+\begin{equation}\label{band}
+ t=\mathbf1\{v\ge a,\ c\le b,\ c\le v\},\quad
+ p=t\max(a,c),\quad s=t\min(b,v).
+\end{equation}
+At a fixed $c\le b$, a buyer can trade precisely at reports above or
+equal to her charge. For $c>b$ no report trades. At fixed $v\ge a$
+the seller can trade up to his receipt. If $v<a$ no seller report
+induces a trade. These threshold tests give DSIC and IR.
+The deficit is at most $b-a$ on trade and zero otherwise. Membership
+in $I_e$ supplies both cutoffs. Minimizing $D$ proves the formula.
+\end{proof}
+
+\pin{Why clip both transfers}
+Paying $b$ and charging $a$ without checking the sign of the gain can
+induce a destructive trade. Simply vetoing that trade can leave a seller
+willing to understate cost. In \eqref{band}, the receipt falls to $v$
+whenever the buyer's report becomes the binding constraint. The buyer
+has the symmetric protection.
+
+\topic{04 \quad SERVICE QUOTAS}{The exact number of draws}
+Give each $e\in E$ a nonnegative integer requirement $q_e$. A ticket is
+one deterministic rule in a list. Copies are allowed. With $N>0$
+tickets, drawing uniformly implements each promised probability $q_e/N$
+or higher.
+
+\begin{theorem}[Quota test]\label{lot}
+A list of $N$ feasible tickets meeting all requirements exists exactly
+when
+\[
+       \sum_{e\in A} q_e\le N
+       \qquad\text{for every pairwise disjoint family }(I_e)_{e\in A}.
+\]
+A list of rules of the form \eqref{band} suffices.
+\end{theorem}
+\begin{proof}
+A single ticket cannot serve two disjoint intervals by
+Theorem~\ref{cover}. This proves necessity even for rules with
+report-dependent transfers on failure.
+
+For sufficiency order the intervals by increasing right endpoint.
+Write $f\prec e$ if the right endpoint of $f$ is strictly below the
+left endpoint of $e$. Define
+\[
+ k_e=\max\bigl(\{0\}\cup\{H_f:f\prec e\}\bigr),\qquad H_e=k_e+q_e .
+\]
+Inductively $H_e$ is the heaviest chain ending at $e$, hence at most
+$N$. For $i=0,\ldots,N-1$, take $a_i$ equal to the smallest right
+endpoint among intervals with $H_f>i$, choosing any price if there
+is none. When $k_e\le i<H_e$, interval $e$ itself ensures that
+$a_i$ is at most its right endpoint. A smaller price than its left
+endpoint would come from some $f\prec e$ with $H_f>i\ge k_e$, a
+contradiction. These $q_e$ tickets all serve $e$.
+\end{proof}
+\begin{center}
+\input{intervals.tex}
+\end{center}
+\noindent{\small\textbf{Figure 1.} With $D=1$, the first and third intervals
+force four tickets. Two copies each of prices three and seven suffice.
+The first two intervals touch, so they can share a ticket.}
+
+\pin{Integer budgets}
+The maximum chain weight is already the minimum list length. For
+example, requiring one service in each of three disjoint intervals
+cannot be implemented by two draws, even allowing unequal treatment
+of every other profile.
+
+\topic{05 \quad DETERMINISTIC EFFICIENCY}{How many units can be lost?}
+Take $V=C=\G_M=\{0,1,\ldots,M\}$. Only the positive-gain trades
+are necessary for efficiency. For a nonnegative integer $L$, any rule
+losing at most $L$ must cover
+\[
+ E_L=\{(v,c)\in\G_M^2:v-c>L\}.
+\]
+A rule covering $E_L$ and avoiding negative gains automatically meets
+the loss target. That last qualification is important at a positive
+subsidy cap.
+
+\begin{theorem}[Deterministic frontier]\label{pure}
+A feasible rule with $\max_{v,c}\ell(v,c)\le L$ exists if and only if
+\[
+                        M\le D+2L+2.
+\]
+The minimum worst loss is $\max\{0,\lfloor(M-\lfloor D\rfloor-1)/2\rfloor\}$.
+Full efficiency costs exactly $\max(0,M-2)$ in subsidy capacity.
+\end{theorem}
+\begin{proof}
+When $L<M$, the pairs $(L+1,0)$ and $(M,M-L-1)$ require trade.
+Their extreme endpoints give $M-L-1-(L+1)\le D$ by
+Theorem~\ref{cover}. When $L\ge M$ the inequality is automatic.
+
+In \eqref{band} take $a=L+1$ and $b=M-L-1$. The threshold proof
+still applies for $b<a$, in which case every sale has a surplus.
+In general the deficit is at most $\max(0,b-a)\le D$. Every gain
+above $L$ entails $v\ge L+1$ and $c\le M-L-1$. All such profiles
+trade and harmful ones never do. Finally the lost gains are integers,
+so rounding the displayed inequality yields the minimum.
+\end{proof}
+
+\pin{A boundary that depends on ties}
+At $M=2$ a common price of one implements every strictly positive
+gain. At $M=3$ no balanced efficient rule exists, even if the
+mediator can keep surplus. Forcing trade at every tie as well would
+include $(0,0)$ and $(M,M)$ among the promises, raising the necessary
+cap to $M$. Welfare maximization alone places no such obligation.
+
+\pin{A nonuniform example}
+Take $V=\{1,4,9\}$ and $C=\{0,3,8\}$. Covering all positive gains
+costs seven. Allowing a loss of one removes exactly $(1,0)$, $(4,3)$
+and $(9,8)$ from the promise list. The remaining pairs are $(4,0)$,
+$(9,0)$ and $(9,3)$. The common price four covers them without a
+subsidy. Equal grid spacing enters the closed form, while the interval
+test uses the reports themselves.
+
+\topic{06 \quad RANDOMIZED EFFICIENCY}{Two profiles certify the optimum}
+Let $d=\lfloor D\rfloor$ and $K=M-d-1$. Suppose the number of tickets
+can be chosen freely. We evaluate a rule by the maximum, over profiles,
+of its expected loss.
+
+\begin{theorem}[Minimax expected loss]\label{risk}
+For $K\ge1$ the optimal value is
+\[
+ R^*=\frac{AB}{K},\qquad A=\lfloor K/2\rfloor,\qquad B=K-A.
+\]
+Use the $K$ equally likely rules \eqref{band} with $a=1,\ldots,K$
+and $b=a+d$. For $K\le0$ a deterministic rule already attains zero.
+\end{theorem}
+\begin{proof}
+Consider the pairs $(A,0)$ and $(M,A+d+1)$ with gains $A$ and $B$.
+The second interval starts strictly above $A$ since $D<d+1$. If the
+service probabilities are $p$ and $q$, then $p+q\le1$. Any worst
+expected loss $R$ satisfies
+\[
+ R\ge A(1-p),\quad R\ge B(1-q),\qquad
+ KR\ge AB(2-p-q)\ge AB.
+\]
+This argument also applies to arbitrary report-independent mixtures
+of feasible deterministic rules.
+
+For a gain $g=v-c\ge0$, the construction serves the profile when
+$c-d\le a\le v$. At least $\min(K,g)$ prices qualify. Indeed start
+at $\max(1,c-d)$ and take this many consecutive integers. Starting
+at one works since $v\ge g$. Starting at $c-d>1$ works since
+$c-d+g-1=v-d-1\le K$ and $v-d-1\le v$.
+Gains above $K$ are therefore fully served. For $0\le g\le K$
+the loss is at most $g(K-g)/K$. The product is at most $AB$
+because $(g-A)(g-B)\ge0$ for integral $g$. Harmful trades never occur.
+For $K\le0$ use Theorem~\ref{pure}.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Cap $d$ & Draws $K$ & Deterministic loss & Expected loss\\
+\midrule
+\readrows risks.tex 
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\textbf{Table 1.} Exact losses for $M=13$. The draw count
+is sufficient. We impose no minimality claim on this particular list.}
+
+\topic{07 \quad GROVES TRANSFERS}{The cost of restricting the payment rule}
+Let both agents report on the same finite $T\subseteq[0,M]$ containing
+$0,M$. Fix an efficient decision $t$, choosing trade on ties. Relative
+to the initial endowment, the two gross values are $vt$ and $-ct$.
+A Groves mechanism \cite{groves} therefore has
+\[
+ p=h(c)+ct,\quad s=vt-k(v),\quad W=\pos{v-c}.
+\]
+Truthful payoffs are $W-h(c)$ and $W-k(v)$, so neither agent can
+profit by changing the decision through a false report. The signed
+deficit is $G(v,c)=W-h(c)-k(v)$. For the pivot rule the outside gains
+are zero in the Vickrey--Clarke--Groves (VCG) normalization, so $h=k=0$ and the deficit is exactly $W$.
+
+\begin{theorem}[Joint fiscal and participation bounds]\label{box}
+For $D,S,\varepsilon\ge0$, there exists a Groves rule with
+$-S\le G\le D$ and both truthful payoffs at least $-\varepsilon$
+everywhere exactly when
+\[
+                     M\le 2(D+S),\qquad M\le D+2\varepsilon .
+\]
+\end{theorem}
+\begin{proof}
+Cancel the one-variable terms on the four extreme profiles to get
+\[
+ G(M,0)+G(0,M)-G(0,0)-G(M,M)=M .
+\]
+The fiscal limits bound the left side by $2(D+S)$. Participation at
+the two diagonal corners implies $h(0),k(M)\le\varepsilon$. Hence
+$G(M,0)\ge M-2\varepsilon$.
+
+Conversely take
+\[
+        h(c)=(M-D-c)/2,\qquad k(v)=(v-D)/2.
+\]
+Each offset is at most $(M-D)/2\le\varepsilon$, and
+$G=D-M/2+|v-c|/2$ lies in the required interval.
+\end{proof}
+
+\pin{Three sharp consequences}
+Under full IR, $D\ge M$ and the pivot attains equality. Without
+participation constraints the least possible maximum absolute
+imbalance is $M/4$, attained with $D=S=M/4$. Exact balance fails
+for every $M>0$ even after dropping IR. This four-profile family is
+a Green--Laffont type obstruction \cite{gl} within the Groves class.
+It does not establish that every efficient rule on a finite grid is
+Groves. Theorem~\ref{pure} demonstrates precisely why that inference
+would give an incorrect subsidy bound.
+
+\topic{08 \quad REDISTRIBUTION}{Where a reserve loses bidder surplus}
+For a separate application consider three bidders for one item. Each
+value belongs to $\G_M$. Sort the reports as $x\ge y\ge z$ and use
+fixed priority within ties. An integer reserve $0\le r\le M$ sells
+to the highest report when $x\ge r$, at gross charge
+\[
+                 P_r(x,y)=\mathbf1\{x\ge r\}\max(r,y).
+\]
+Unallocated items have zero social value. The reserve is a policy
+parameter. No distribution of values is assumed.
+
+\pin{The rebate}
+Give each bidder one third of the minimum gross revenue over all
+her own reports, with opponents held fixed. For opposing reports
+$u\ge w$, inserting a zero yields $P_r(u,w)$. Raising the inserted
+report can only increase the two largest order statistics, so this
+is the minimum. This is the Bailey--Cavallo construction
+\cite{bailey,cavallo}. Reserve-based redistribution is also studied
+with entry costs by Cavallo \cite{entry}. The total rebate here is
+\[
+               B=\tfrac13\{P_r(y,z)+P_r(x,z)+P_r(x,y)\}.
+\]
+Each term is at most $P_r(x,y)$, proving nondeficit. The rebate is
+independent of the recipient's own report. Conditional on winning,
+the bidder pays the threshold $\max(r,u)$ before the rebate. A truthful
+winner values the item at least this much and a truthful loser at most
+this much. The tie rule affects only a zero incremental payoff.
+This proves DSIC and IR.
+
+\pin{Two notions of efficiency}
+With truthful bids the bidder group keeps
+$x\mathbf1\{x\ge r\}-P_r(x,y)+B$. We minimize its additive shortfall
+from efficient surplus $x$,
+\[
+ F_r(x,y,z)=x\mathbf1\{x<r\}+P_r(x,y)-B.
+\]
+If residual revenue accrues to a seller included in welfare, the last
+two terms instead cancel with that seller's receipt. In that accounting
+the only loss is a missed sale and reserve zero is efficient.
+
+\pin{What is optimized}
+We optimize the reserve for this specified rebate function and three
+bidders. Guo and Conitzer \cite{gc} compare worst-case fractions of
+VCG payments returned to agents. An additive shortfall in bidder
+surplus includes the forgone value of an unsold item even when there
+is no VCG revenue to divide. Statements about one objective need not
+rank mechanisms the same way under the other.
+
+\topic{09 \quad RESERVE CHOICE}{An integer minimax reserve}
+\begin{theorem}[Three-bidder reserve]\label{reserve}
+The worst bidder shortfall and one optimal reserve are
+\[
+ \max_{x\ge y\ge z}F_r(x,y,z)
+       =\tfrac13\max\{3r-3,\ r,\ 2(M-r)\},
+ \qquad r^*=\left\lfloor\frac{2M+4}{5}\right\rfloor .
+\]
+\end{theorem}
+\begin{proof}
+If $x<r$ then $F_r=x\le r-1$, attained at $(r-1,0,0)$ when
+$r>0$. If $x\ge r>y$ then the highest bidder gets no rebate and the
+two others each get $r/3$. The loss is $r/3$, attained at $(M,0,0)$
+for positive $r$. If $y\ge r$, cancellation gives
+$3F_r=2(y-\max(r,z))\le2(M-r)$, attained at $(M,M,0)$. When
+$r=0$ the last case covers all profiles.
+
+Write $j=\lfloor(2M+4)/5\rfloor$. The cases $M=0,1$ follow by
+substitution. For $M\ge2$, $1\le j\le M$ and
+$5j-4\le2M\le5j$. For $r<j$ the decreasing term is at least
+$2(M-j)+2\ge 3j-2\ge j$ and also dominates $3j-3$ and
+$2(M-j)$. For $r>j$ the first term is at least $3j$, which dominates
+all three terms at $j$. This proves optimality including ties.
+\end{proof}
+
+\begin{center}
+\input{reserves.tex}\\[-1pt]
+{\small\textcolor{navy}{\rule{8pt}{6pt} Missed sale}\qquad
+\textcolor{gold}{\rule{8pt}{6pt} One qualifier}\qquad
+\textcolor{teal}{\rule{8pt}{6pt} Multiple qualifiers}}
+\end{center}
+\noindent{\small\textbf{Figure 2.} The three bounds for $M=12$, scaled by
+three, at each integer reserve. The vertical axis gives three times the loss.
+An empty case is drawn as zero. At reserve five the competing bounds
+are $12,5,14$, giving worst loss $14/3$.}
+
+\pin{An implementation detail}
+With only one qualifying report the two losing bidders still receive
+rebates. Treating the reserve as an ordinary third bid in the formula
+for a zero-reserve auction would miss this case.
+
+\topic{10 \quad VERIFICATION}{Proof map and independent checks}
+The formal development uses Lean 4.33.1 and Mathlib. The table names
+the principal declarations. The menu results hold with opponents fixed,
+as in the definition of dominant strategies. For bilateral trade,
+\code{Feasible} quantifies both incentive tests, IR and the cap over
+the entire product. The probability space for the formal lottery
+results is a uniform finite list. The full loss bound uses the sum
+of losses over the list to avoid division.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declarations within the indicated namespace\\
+\midrule
+Menu incentives & \code{Menu.rochet}, \code{diameter}, \code{adjacent}\\
+Groves uniqueness & \code{Menu.vcg}, \code{vcgIR}, \code{grovesUnique}\\
+Coverage & \code{Trade.crossing}, \code{bandFeasible}, \code{cover}\\
+Service counts & \code{Trade.packing}, \code{realize}, \code{tickets}\\
+Deterministic frontier & \code{Trade.gridFrontier}, \code{impossible}\\
+Expected loss & \code{Trade.hits}, \code{pairRisk}, \code{totalMinimax}\\
+Groves bounds & \code{Trade.pivot}, \code{rectangle}, \code{grovesBox}\\
+Auction payments & \code{Reserve.floorRevenue}, \code{auctionDSIC}, \code{balance}\\
+Reserve optimum & \code{Reserve.sharp}, \code{minimax}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pin{Representation}
+The grid proof takes integers $A\le B\le A+1$ and writes
+$M=A+B+d+1$. Its bound $AB\le(A+B)R$ is the division-free version
+of Theorem~\ref{risk}. The reserve module takes sorted bids and works
+in thirds. Its incentive theorem uses the threshold rule with
+either priority at equality. The translation from
+a labelled auction to this sorted representation is explained in the
+text. The supplementary program checks priority explicitly.
+
+\pin{Independent enumeration}
+For binary valuations on three types and three objects the program
+compares all 512 menus with normalized integer payments. A direct
+edge in either direction bounds each normalized price in $[-1,1]$,
+and integral distances attain the extreme differences. Of the menus,
+182 are implementable and 97 have unique normalized payments.
+
+The program enumerates every monotone Boolean trade matrix through
+$M=6$. At each trading profile it charges the smallest trading value
+in the column and pays the greatest trading cost in the row. DSIC
+makes each trading price constant along its own reports, so IR makes
+these the least costly transfers. At $M=3$ the program compares the
+chain test with every attainable service vector for up to three
+tickets and four subsidy caps. The exact checks also cover 768 fiscal
+boxes, 300 uniform lotteries and 180,642 sorted auction profiles.
+
+\newpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{bailey} M. J. Bailey (1997).
+The demand revealing process: To distribute the surplus.
+\emph{Public Choice} 91, 107--126.
+\bibitem{cavallo} R. Cavallo (2006).
+\href{https://doi.org/10.1145/1160633.1160790}{Optimal decision-making with minimal waste: Strategyproof redistribution of VCG payments}.
+\emph{Proceedings of AAMAS 2006}, 882--889.
+\bibitem{entry} R. Cavallo (2012).
+\href{https://doi.org/10.1007/978-3-642-30913-7_15}{Improving Allocations through Revenue Redistribution in Auctions with Entry}.
+In \emph{Auctions, Market Mechanisms and Their Applications} (AMMA 2011),
+LNICST 80, Springer, p.~56.
+\bibitem{dilworth} R. P. Dilworth (1950).
+A decomposition theorem for partially ordered sets.
+\emph{Annals of Mathematics} 51, 161--166.
+\bibitem{fsv} J. Flesch, M. Schröder and D. Vermeulen (2016).
+\href{https://www.sciencedirect.com/science/article/pii/S0165489616300610}{Implementable and ex-post IR rules in bilateral trading with discrete values}.
+\emph{Mathematical Social Sciences} 84, 68--75.
+\bibitem{gl} J. Green and J.-J. Laffont (1979).
+\emph{Incentives in Public Decision-Making}. North-Holland.
+\bibitem{groves} T. Groves (1973).
+Incentives in teams. \emph{Econometrica} 41, 617--631.
+\bibitem{gc} M. Guo and V. Conitzer (2009).
+\href{https://ideas.repec.org/a/eee/gamebe/v67y2009i1p69-98.html}{Worst-case optimal redistribution of VCG payments in multi-unit auctions}.
+\emph{Games and Economic Behavior} 67, 69--98.
+\bibitem{hr} K. M. Hagerty and W. P. Rogerson (1987).
+Robust trading mechanisms.
+\emph{Journal of Economic Theory} 42, 94--107.
+\bibitem{hmuv} B. Heydenreich, R. Müller, M. Uetz and R. V. Vohra (2009).
+\href{https://ris.utwente.nl/ws/portalfiles/portal/6524526/ecta7168-3.pdf}{Characterization of revenue equivalence}.
+\emph{Econometrica} 77, 307--316.
+\bibitem{kbp} K. Kargar, H. I. Bayrak and M. Ç. Pınar (2018).
+\href{https://doi.org/10.1007/s13675-018-0106-x}{Robust bilateral trade with discrete types}.
+\emph{EURO Journal on Computational Optimization} 6, 367--393.
+\bibitem{mirsky} L. Mirsky (1971).
+\href{https://doi.org/10.1080/00029890.1971.11992886}{A dual of Dilworth's decomposition theorem}.
+\emph{American Mathematical Monthly} 78, 876--877.
+\bibitem{myerson} R. B. Myerson (1981).
+Optimal auction design. \emph{Mathematics of Operations Research} 6, 58--73.
+\bibitem{ms} R. B. Myerson and M. A. Satterthwaite (1983).
+Efficient mechanisms for bilateral trading.
+\emph{Journal of Economic Theory} 29, 265--281.
+\bibitem{rochet} J.-C. Rochet (1987).
+A necessary and sufficient condition for rationalizability in a quasi-linear
+context. \emph{Journal of Mathematical Economics} 16, 191--200.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,7 @@
+binary menus / implementable / unique = 512 / 182 / 97
+monotone matrices / cap tests = 4706 / 56
+quota instances / feasible = 19556 / 15966
+Groves boxes = 768
+sorted reserve profiles / ordered deviation tests = 180642 / 23328
+uniform lottery tests = 300
+PASS
